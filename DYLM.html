@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Do you love me? 🩷</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink:    #f472b6;
+    --rose:    #fb7185;
+    --soft:    #fdf2f8;
+    --deep:    #831843;
+    --blush:   #fce7f3;
+    --card-bg: rgba(255,255,255,0.72);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: var(--soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Lato', sans-serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ── Animated petal background ── */
+  .bg-wrap {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .petal {
+    position: absolute;
+    top: -60px;
+    font-size: 22px;
+    animation: fallDown linear infinite;
+    opacity: 0.6;
+    user-select: none;
+  }
+
+  @keyframes fallDown {
+    0%   { transform: translateY(-60px) rotate(0deg);   opacity: 0.6; }
+    100% { transform: translateY(110vh)  rotate(360deg); opacity: 0;   }
+  }
+
+  /* ── Soft gradient blobs ── */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(90px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .blob-1 { width:420px; height:420px; background:rgba(244,114,182,0.22); top:-100px; left:-120px; }
+  .blob-2 { width:320px; height:320px; background:rgba(251,113,133,0.18); bottom:-80px; right:-80px; }
+  .blob-3 { width:260px; height:260px; background:rgba(253,186,222,0.25); top:40%;  left:55%; }
+
+  /* ── Card ── */
+  .card {
+    position: relative;
+    z-index: 2;
+    background: var(--card-bg);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1.5px solid rgba(244,114,182,0.35);
+    border-radius: 28px;
+    padding: 52px 52px 44px;
+    max-width: 460px;
+    width: 92%;
+    text-align: center;
+    box-shadow:
+      0 8px 40px rgba(244,114,182,0.18),
+      0 2px 8px rgba(244,114,182,0.10),
+      inset 0 1px 0 rgba(255,255,255,0.8);
+  }
+
+  /* ── Heart ── */
+  .heart-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+
+  .heart {
+    font-size: 64px;
+    animation: heartbeat 1.5s ease-in-out infinite;
+    filter: drop-shadow(0 6px 18px rgba(244,114,182,0.5));
+    line-height: 1;
+  }
+
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1);    }
+    14%       { transform: scale(1.18); }
+    28%       { transform: scale(1);    }
+    42%       { transform: scale(1.12); }
+    70%       { transform: scale(1);    }
+  }
+
+  /* ── Copy ── */
+  .eyebrow {
+    font-family: 'Lato', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--pink);
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem;
+    color: var(--deep);
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    font-size: 0.95rem;
+    color: #be5a8a;
+    font-weight: 300;
+    margin-bottom: 42px;
+    line-height: 1.6;
+  }
+
+  /* ── Buttons ── */
+  .btn-area {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    min-height: 58px;
+    position: relative;
+  }
+
+  .btn {
+    padding: 14px 38px;
+    border-radius: 50px;
+    font-family: 'Lato', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .btn-yes {
+    background: linear-gradient(135deg, var(--rose), var(--pink));
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(244,114,182,0.4);
+  }
+  .btn-yes:hover { transform: scale(1.07); box-shadow: 0 12px 32px rgba(244,114,182,0.55); }
+  .btn-yes:active { transform: scale(0.97); }
+
+  .btn-no {
+    background: rgba(253,242,248,0.9);
+    color: #be5a8a;
+    border: 1.5px solid rgba(244,114,182,0.4);
+    box-shadow: 0 4px 14px rgba(244,114,182,0.12);
+    position: absolute;
+  }
+
+  /* ── No label shrinks ── */
+  #noLabel { transition: font-size 0.25s; }
+
+  /* ── Yes screen ── */
+  .yes-screen { display: none; flex-direction: column; align-items: center; }
+
+  .big-heart {
+    font-size: 88px;
+    animation: popIn 0.55s cubic-bezier(0.36,0.07,0.19,0.97) forwards;
+    filter: drop-shadow(0 10px 28px rgba(244,114,182,0.5));
+    line-height: 1;
+    margin-bottom: 20px;
+  }
+
+  @keyframes popIn {
+    0%   { transform: scale(0.2); opacity: 0; }
+    70%  { transform: scale(1.25); }
+    100% { transform: scale(1);    opacity: 1; }
+  }
+
+  .yes-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--deep);
+    margin-bottom: 10px;
+    line-height: 1.2;
+  }
+
+  .yes-sub {
+    font-size: 0.95rem;
+    color: #be5a8a;
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  /* ── Floating hearts on yes ── */
+  .floaters span {
+    position: fixed;
+    font-size: 28px;
+    animation: floatUp 2.4s ease-out forwards;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  @keyframes floatUp {
+    0%   { opacity: 1; transform: translateY(0)      scale(1);   }
+    100% { opacity: 0; transform: translateY(-300px) scale(1.3); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Background blobs -->
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<!-- Falling petals -->
+<div class="bg-wrap" id="petals"></div>
+
+<!-- Main card -->
+<div class="card" id="card">
+
+  <!-- Ask screen -->
+  <div id="askScreen">
+    <div class="heart-wrap"><span class="heart">🩷</span></div>
+    <p class="eyebrow">a very important question</p>
+    <h1>Do you love me?</h1>
+    <p class="subtitle">think carefully before you answer 🥺</p>
+
+    <div class="btn-area" id="btnArea">
+      <button class="btn btn-yes" onclick="sayYes()">Yes 🩷</button>
+      <button class="btn btn-no"  id="noBtn" onclick="noBtnClick()">
+        <span id="noLabel">No</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Yes screen -->
+  <div id="yesScreen" class="yes-screen">
+    <span class="big-heart">💕</span>
+    <h1 class="yes-title">I knew it! 🥹</h1>
+    <p class="yes-sub">
+      I love you too, so so much 🩷<br>
+      you just made me the happiest person alive
+    </p>
+  </div>
+
+</div>
+
+<div class="floaters" id="floaters"></div>
+
+<script>
+  /* ── Falling petals setup ── */
+  const PETALS = ['🌸','🌷','💮','🌺','💗','💓','💝','✨'];
+  const petalWrap = document.getElementById('petals');
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('span');
+    p.className = 'petal';
+    p.textContent = PETALS[Math.floor(Math.random() * PETALS.length)];
+    p.style.left     = Math.random() * 100 + 'vw';
+    p.style.fontSize = (14 + Math.random() * 18) + 'px';
+    const dur = 6 + Math.random() * 10;
+    p.style.animationDuration = dur + 's';
+    p.style.animationDelay   = -(Math.random() * dur) + 's';
+    petalWrap.appendChild(p);
+  }
+
+  /* ── No button logic ── */
+  const noBtn    = document.getElementById('noBtn');
+  const noLabel  = document.getElementById('noLabel');
+  let   noEscapes = 0;
+  let   noSize    = 1;
+  let   noDead    = false;
+
+  function rand(a, b) { return Math.random() * (b - a) + a; }
+
+  noBtn.addEventListener('mouseover', runAway);
+  noBtn.addEventListener('touchstart', runAway, { passive: true });
+
+  function runAway() {
+    if (noDead) return;
+    noEscapes++;
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const bw = noBtn.offsetWidth;
+    const bh = noBtn.offsetHeight;
+
+    noBtn.style.position   = 'fixed';
+    noBtn.style.zIndex     = '500';
+    noBtn.style.transition = 'left 0.22s ease, top 0.22s ease, transform 0.22s, opacity 0.3s, padding 0.25s';
+
+    // Keep fully inside viewport
+    const nx = rand(12, vw - bw - 12);
+    const ny = rand(12, vh - bh - 12);
+    noBtn.style.left = nx + 'px';
+    noBtn.style.top  = ny + 'px';
+
+    // Shrink a little each time
+    noSize = Math.max(0.28, noSize - 0.1);
+    noBtn.style.transform = 'scale(' + noSize + ')';
+    noBtn.style.opacity   = Math.max(0.12, noSize);
+
+    // Rotate slightly for chaos
+    noBtn.style.transform += ' rotate(' + rand(-18, 18) + 'deg)';
+
+    // Change the label to be more desperate
+    const labels = ['No','Nope','Nuh uh','Never!','Stop 😭','Please no','Go away','No!!','I mean… no?','…no'];
+    noLabel.textContent = labels[Math.min(noEscapes - 1, labels.length - 1)];
+  }
+
+  function noBtnClick() {
+    if (noDead) return;
+    noDead = true;
+    noBtn.style.transition = 'all 0.45s cubic-bezier(0.36,0.07,0.19,0.97)';
+    noBtn.style.transform  = 'scale(0) rotate(720deg)';
+    noBtn.style.opacity    = '0';
+    setTimeout(() => (noBtn.style.display = 'none'), 500);
+  }
+
+  /* ── Yes logic ── */
+  function sayYes() {
+    document.getElementById('askScreen').style.display = 'none';
+    const ys = document.getElementById('yesScreen');
+    ys.style.display = 'flex';
+    spawnFloaters();
+    setTimeout(spawnFloaters, 800);
+    setTimeout(spawnFloaters, 1600);
+  }
+
+  function spawnFloaters() {
+    const icons = ['💕','🩷','💗','💓','🌸','✨','💖','🌷','💝','🥹'];
+    const c = document.getElementById('floaters');
+    for (let i = 0; i < 18; i++) {
+      setTimeout(() => {
+        const el = document.createElement('span');
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        el.style.left   = rand(2, 92) + 'vw';
+        el.style.top    = rand(20, 88) + 'vh';
+        el.style.animationDelay = rand(0, 0.5) + 's';
+        el.style.fontSize = (20 + rand(0, 18)) + 'px';
+        c.appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+      }, i * 85);
+    }
+  }
+
+  // Start no btn as static
+  noBtn.style.position = 'static';
+</script>
+</body>
+</html>
